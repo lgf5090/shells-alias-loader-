@@ -49,16 +49,21 @@ safe_expand_alias_vars() {
 is_valid_alias_name() {
     local name="$1"
     
-    # Check if name matches valid alias pattern (letters, numbers, underscore, no dash at start)
+    # Check for empty name
+    [[ -z "$name" ]] && return 1
+    
+    # Skip special shell characters that shouldn't be aliases
     case "$name" in
-        [A-Za-z_]*) 
-            # Check if it contains only valid characters
-            if [[ "$name" =~ ^[A-Za-z_][A-Za-z0-9_]*$ ]]; then
-                return 0
-            fi
+        "~"|"-") 
+            return 1
+            ;;
+        *[[:space:]]*|*[\'\"\`\$\(\)\{\}\[\]\|\&\;\<\>\*\?\\]*) 
+            return 1
+            ;;
+        *)
+            return 0
             ;;
     esac
-    return 1
 }
 
 # Cache for detection results (performance optimization)
