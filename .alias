@@ -97,6 +97,7 @@ back="cd .."
 back2="cd ../.."
 back3="cd ../../.."
 home="cd ~"
+prev="cd -"
 cdl="cd ~/Downloads"
 cdw="cd ~/workspace"
 cdm="cd ~/Documents"
@@ -104,15 +105,8 @@ cdt="cd ~/Desktop"
 ..="cd .."
 ...="cd ../.."
 ....="cd ../../.."
-~="cd ~"
--="cd -"
-
-# 平台特定的快捷导航
-dot_UNIX="cd .."
-dotdot_UNIX="cd ../.."
-dot_PWSH="cd .."
-dotdot_PWSH="cd ../.."
-
+# ~="cd ~"
+# -="cd -"
 
 
 # ============================================
