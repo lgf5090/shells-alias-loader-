@@ -153,11 +153,9 @@ function load_fish_alias_file
                     set priority 45
             end
         else
-            # 无后缀的基础别名
-            if not string match -q '*_*' -- $name_part
-                set base_name $name_part
-                set priority 10
-            end
+            # 普通别名（包括带下划线的普通别名）
+            set base_name $name_part
+            set priority 10
         end
         
         # 添加到候选列表

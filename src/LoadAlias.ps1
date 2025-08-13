@@ -255,11 +255,9 @@ function Import-AliasFile {
                 $priority = 45
             }
         } else {
-            # 优先级10: 无后缀的基础别名
-            if (-not ($namePart -like '*_*')) {
-                $baseName = $namePart
-                $priority = 10
-            }
+            # 优先级10: 普通别名（包括带下划线的普通别名）
+            $baseName = $namePart
+            $priority = 10
         }
         
         # 添加到候选列表
