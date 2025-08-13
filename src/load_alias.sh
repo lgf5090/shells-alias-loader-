@@ -3,6 +3,21 @@
 # Loads .alias files in order: $HOME/.alias -> $CONFIG_DIR/.alias -> $PWD/.alias
 # CONFIG_DIR defaults to $HOME/.cfgs if not set
 # Supports platform-specific aliases and safe command expansion
+#
+# Debug modes:
+# bash -c "source src/load_alias.sh; echo 'Loaded silently'"
+# bash -c "LOAD_ALIAS_VERBOSE=true source src/load_alias.sh; echo 'Loaded with verbose info'"
+# bash -c "LOAD_ALIAS_DEBUG=true source src/load_alias.sh; echo 'Loaded with debug info'"
+#
+# Usage examples:
+# # 静默加载（默认）
+# source src/load_alias.sh
+#
+# # 显示基本信息
+# LOAD_ALIAS_VERBOSE=true source src/load_alias.sh
+#
+# # 显示详细debug信息  
+# LOAD_ALIAS_DEBUG=true source src/load_alias.sh
 
 # Function to safely expand variables in alias commands
 safe_expand_alias_vars() {
@@ -191,7 +206,10 @@ load_alias_file() {
         return 0
     fi
     
-    [[ "$silent" != "true" ]] && echo "Loading aliases from: $alias_file"
+    # 只在debug模式或verbose模式或非静默模式下显示加载信息
+    if [[ "$LOAD_ALIAS_DEBUG" == "true" ]] || [[ "$LOAD_ALIAS_VERBOSE" == "true" ]] || [[ "$silent" != "true" ]]; then
+        echo "Loading aliases from: $alias_file"
+    fi
     
     # Cache detection results once
     local shell_type=$(detect_shell)
@@ -224,7 +242,9 @@ load_alias_file() {
         
         # Validate alias name
         if ! is_valid_alias_name "$alias_name"; then
-            [[ "$silent" != "true" ]] && echo "  Warning: Invalid alias name '$alias_name', skipping"
+            if [[ "$LOAD_ALIAS_DEBUG" == "true" ]] || [[ "$silent" != "true" ]]; then
+                echo "  Warning: Invalid alias name '$alias_name', skipping"
+            fi
             continue
         fi
         
@@ -247,7 +267,7 @@ load_alias_file() {
                         if is_valid_alias_name "$base_alias"; then
                             alias_cmd=$(safe_expand_alias_vars "$alias_cmd")
                             alias "$base_alias"="$alias_cmd"
-                            [[ "$silent" != "true" ]] && echo "  Set alias $base_alias='$alias_cmd' (from ${alias_name})"
+                            [[ "$LOAD_ALIAS_DEBUG" == "true" ]] && echo "  Set alias $base_alias='$alias_cmd' (from ${alias_name})"
                         fi
                         ;;
                 esac
@@ -259,7 +279,7 @@ load_alias_file() {
                     if is_valid_alias_name "$base_alias"; then
                         alias_cmd=$(safe_expand_alias_vars "$alias_cmd")
                         alias "$base_alias"="$alias_cmd"
-                        [[ "$silent" != "true" ]] && echo "  Set alias $base_alias='$alias_cmd' (from ${alias_name})"
+                        [[ "$LOAD_ALIAS_DEBUG" == "true" ]] && echo "  Set alias $base_alias='$alias_cmd' (from ${alias_name})"
                     fi
                 fi
                 ;;
@@ -270,7 +290,7 @@ load_alias_file() {
                     if is_valid_alias_name "$base_alias"; then
                         alias_cmd=$(safe_expand_alias_vars "$alias_cmd")
                         alias "$base_alias"="$alias_cmd"
-                        [[ "$silent" != "true" ]] && echo "  Set alias $base_alias='$alias_cmd' (from ${alias_name})"
+                        [[ "$LOAD_ALIAS_DEBUG" == "true" ]] && echo "  Set alias $base_alias='$alias_cmd' (from ${alias_name})"
                     fi
                 fi
                 ;;
@@ -280,7 +300,7 @@ load_alias_file() {
                     if is_valid_alias_name "$base_alias"; then
                         alias_cmd=$(safe_expand_alias_vars "$alias_cmd")
                         alias "$base_alias"="$alias_cmd"
-                        [[ "$silent" != "true" ]] && echo "  Set alias $base_alias='$alias_cmd' (from ${alias_name})"
+                        [[ "$LOAD_ALIAS_DEBUG" == "true" ]] && echo "  Set alias $base_alias='$alias_cmd' (from ${alias_name})"
                     fi
                 fi
                 ;;
@@ -290,7 +310,7 @@ load_alias_file() {
                     if is_valid_alias_name "$base_alias"; then
                         alias_cmd=$(safe_expand_alias_vars "$alias_cmd")
                         alias "$base_alias"="$alias_cmd"
-                        [[ "$silent" != "true" ]] && echo "  Set alias $base_alias='$alias_cmd' (from ${alias_name})"
+                        [[ "$LOAD_ALIAS_DEBUG" == "true" ]] && echo "  Set alias $base_alias='$alias_cmd' (from ${alias_name})"
                     fi
                 fi
                 ;;
@@ -300,7 +320,7 @@ load_alias_file() {
                     if is_valid_alias_name "$base_alias"; then
                         alias_cmd=$(safe_expand_alias_vars "$alias_cmd")
                         alias "$base_alias"="$alias_cmd"
-                        [[ "$silent" != "true" ]] && echo "  Set alias $base_alias='$alias_cmd' (from ${alias_name})"
+                        [[ "$LOAD_ALIAS_DEBUG" == "true" ]] && echo "  Set alias $base_alias='$alias_cmd' (from ${alias_name})"
                     fi
                 fi
                 ;;
@@ -312,7 +332,7 @@ load_alias_file() {
                 # Regular alias - expand and set
                 alias_cmd=$(safe_expand_alias_vars "$alias_cmd")
                 alias "$alias_name"="$alias_cmd"
-                [[ "$silent" != "true" ]] && echo "  Set alias $alias_name='$alias_cmd'"
+                [[ "$LOAD_ALIAS_DEBUG" == "true" ]] && echo "  Set alias $alias_name='$alias_cmd'"
                 ;;
         esac
         
@@ -330,7 +350,7 @@ backup_aliases() {
     local silent="${1:-false}"
     
     # Create backup of current aliases
-    if [[ "$silent" != "true" ]]; then
+    if [[ "$LOAD_ALIAS_DEBUG" == "true" ]] || [[ "$silent" != "true" ]]; then
         local alias_count=$(alias | wc -l)
         echo "  Backing up $alias_count existing aliases"
     fi
@@ -344,7 +364,10 @@ load_aliases() {
     local silent="${1:-false}"
     local shell_type=$(detect_shell)
     
-    [[ "$silent" != "true" ]] && echo "=== Loading Aliases (Shell: $shell_type) ==="
+    # 只在debug模式或verbose模式或非静默模式下显示标题
+    if [[ "$LOAD_ALIAS_DEBUG" == "true" ]] || [[ "$LOAD_ALIAS_VERBOSE" == "true" ]] || [[ "$silent" != "true" ]]; then
+        echo "=== Loading Aliases (Shell: $shell_type) ==="
+    fi
     
     # Backup existing aliases
     backup_aliases "$silent"
@@ -380,14 +403,20 @@ load_aliases() {
         fi
     done
     
-    [[ "$silent" != "true" ]] && echo "=== Aliases Loaded (Total new: $loaded_count) ==="
+    # 只在debug模式或verbose模式或非静默模式下显示完成信息
+    if [[ "$LOAD_ALIAS_DEBUG" == "true" ]] || [[ "$LOAD_ALIAS_VERBOSE" == "true" ]] || [[ "$silent" != "true" ]]; then
+        echo "=== Aliases Loaded (Total new: $loaded_count) ==="
+    fi
 }
 
 # Function to reload aliases (clear and reload)
 reload_aliases() {
     local silent="${1:-false}"
     
-    [[ "$silent" != "true" ]] && echo "=== Reloading Aliases ==="
+    # 只在debug模式或verbose模式或非静默模式下显示重载信息
+    if [[ "$LOAD_ALIAS_DEBUG" == "true" ]] || [[ "$LOAD_ALIAS_VERBOSE" == "true" ]] || [[ "$silent" != "true" ]]; then
+        echo "=== Reloading Aliases ==="
+    fi
     
     # Clear existing aliases (except built-in ones) - fix for proper unaliasing
     while read -r alias_line; do
@@ -411,12 +440,11 @@ if [[ "$0" == "${BASH_SOURCE[0]}" ]] || [[ -z "$BASH_SOURCE" && "$0" == "$_" ]];
     # Script is being executed directly - show output
     load_aliases false
 else
-    # Script is being sourced - load silently by default
-    # Set LOAD_ALIAS_VERBOSE=true to show output when sourcing
-    verbose="${LOAD_ALIAS_VERBOSE:-false}"
-    if [[ "$verbose" == "true" ]]; then
-        load_aliases false
+    # Script is being sourced - load based on debug/verbose settings
+    # 默认静默加载，除非设置了LOAD_ALIAS_VERBOSE或LOAD_ALIAS_DEBUG
+    if [[ "$LOAD_ALIAS_DEBUG" == "true" ]] || [[ "$LOAD_ALIAS_VERBOSE" == "true" ]]; then
+        load_aliases false  # 显示输出
     else
-        load_aliases true
+        load_aliases true   # 静默模式
     fi
 fi
