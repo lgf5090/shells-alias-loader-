@@ -10,28 +10,6 @@
 # WIN: alias_ZSH > alias_WIN > alias
 
 
-# ============================================
-# 过滤测试
-# ============================================
-tst='echo no suffix alias'
-tst_UNIX='echo UNIX suffix alias'
-tst_WIN='echo Windows suffix alias'
-tst_MAC='echo Mac suffix alias'
-tst_LINUX='echo Linux suffix alias'
-tst_WSL='echo Darwin suffix alias'
-tst_CYGWIN='echo Cygwin suffix alias'
-tst_MSYS='echo MSYS suffix alias'
-tst_GITBASH='echo GITBASH suffix alias'
-tst_BSD='echo BSD suffix alias'
-tst_BASH='echo BASH suffix alias'
-tst_ZSH='echo ZSH suffix alias'
-tst_FISH='echo FISH suffix alias'
-tst_SH='echo SH suffix alias'
-tst_TCSH='echo TCSH suffix alias'
-tst_CSH='echo CSH suffix alias'
-tst_KSH='echo KSH suffix alias'
-tst_PWSH='echo PowerShell suffix alias'
-tst_NUX='echo NuShell suffix alias'
 
 # ============================================
 # Git 别名（通用）
@@ -57,8 +35,9 @@ gsh="git stash"
 # ============================================
 # Unix/Linux/macOS (bash/zsh)
 ls_UNIX="ls --color=always"
-ll_UNIX="ls -la"
-la_UNIX="ls -A"
+ls_NU="ls"
+ll_UNIX="ls -l"
+la_UNIX="ls -la"
 grep_UNIX="grep --color=always"
 fgrep_UNIX="fgrep --color=always"
 egrep_UNIX="egrep --color=always"
@@ -103,7 +82,7 @@ cdt="cd ~/Desktop"
 # ============================================
 # 时间和日期
 now_UNIX="date"
-now_NU="date now"
+# now_NU="date now"
 
 # 清屏
 cls_UNIX="clear"
@@ -119,6 +98,7 @@ j_PWSH="Get-Job"
 
 # 进程管理
 ps_UNIX="ps aux"
+ps_NU="^ps aux"
 ps_PWSH="Get-Process"
 
 # ============================================
@@ -143,11 +123,14 @@ free_UNIX="free -h"
 
 # 基本文件操作
 cp_UNIX="cp -i"
+cp_NU="cp"
 mv_UNIX="mv -i"
+mv_NU="mv"
 rm_UNIX="rm -i"
+rm_NU="rm"
 mkdir_UNIX="mkdir -p"
-md_UNIX="mkdir -p"
 mkdir_NU="mkdir"
+md_UNIX="mkdir -p"
 md_NU="mkdir"
 
 
@@ -213,7 +196,7 @@ v="vim"
 vi="vim"
 n="nvim"
 nn="nano"
-c="code"  # Visual Studio Code
+c="code"
 e="emacs"
 
 # 配置文件
@@ -223,8 +206,8 @@ rc_ZSH="source ~/.zshrc"
 rc_FISH="source ~/.config/fish/config.fish"
 rp_BASH="source ~/.profile"
 rp_ZSH="source ~/.profile"
-rc_UNIX="source ~/.config/powershell/Microsoft.PowerShell_profile.ps1"
-rc_WIN="source ~/Documents/PowerShell/Microsoft.PowerShell_profile.ps1"
+rc_PWSH="source ~/.config/powershell/Microsoft.PowerShell_profile.ps1"
+# rc_WIN="source ~/Documents/PowerShell/Microsoft.PowerShell_profile.ps1"
 ## 编辑配置文件
 eb="vi ~/.bashrc"
 ez="vi ~/.zshrc"

@@ -1,0 +1,22 @@
+# ============================================
+# 过滤测试
+# ============================================
+tst='echo "no suffix alias"'
+tst_UNIX='echo "UNIX suffix alias"'
+tst_WIN='echo "Windows suffix alias"'
+tst_MAC='echo "Mac suffix alias"'
+tst_LINUX='echo "Linux suffix alias"'
+tst_WSL='echo "Darwin suffix alias"'
+tst_CYGWIN='echo "Cygwin suffix alias"'
+tst_MSYS='echo "MSYS suffix alias"'
+tst_GITBASH='echo "GITBASH suffix alias"'
+tst_BSD='echo "BSD suffix alias"'
+tst_BASH='echo "BASH suffix alias"'
+tst_ZSH='echo "ZSH suffix alias"'
+tst_FISH='echo "FISH suffix alias"'
+tst_SH='echo "SH suffix alias"'
+tst_TCSH='echo "TCSH suffix alias"'
+tst_CSH='echo "CSH suffix alias"'
+tst_KSH='echo "KSH suffix alias"'
+tst_PWSH='echo "PowerShell suffix alias"'
+tst_NU='echo "NuShell suffix alias"'
