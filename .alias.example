@@ -1,0 +1,261 @@
+# 跨平台 Shell 别名配置文件
+# 支持: bash, zsh, PowerShell, nushell, fish
+# 格式: alias_name="command"
+# 通用系统后缀: _UNIX, _LINUX, _BSD, _MACOS, _WIN, _WSL, _CYGWIN, _MSYS, _GITBASH, _PWSH, _BASH, _ZSH, _FISH, _NU
+# 别名alias的优先级顺序是否正确：
+# 特定SHELL(_BASH,_ZSH,_FISH,_PWSH,_NU) > 特定平台(_WSL,_MSYS,_MSYS2,_CYGWIN,_GIT_BASH) > 平台(_LINUX,_MACOS,_WIN) > 通用平台(_UNIX,_WIN) > 无后缀。 如：
+# LINUX: alias_ZSH > alias_WSL > alias_LINUX > alias_UNIX > alias
+# BSD: alias_ZSH > alias_BSD > alias_UNIX > alias
+# MACOS: alias_ZSH > alias_MACOS > alias_UNIX > alias
+# WIN: alias_ZSH > alias_WIN > alias
+
+# ============================================
+# Git 别名（通用）
+# ============================================
+gst="git status"
+gad="git add"
+gada="git add ."
+gcmm="git commit -m"
+gac="git add . && git commit -m"
+gph="git push"
+gpl="git pull"
+gco="git checkout"
+gbr="git branch"
+glg="git log --oneline --graph"
+gdf="git diff"
+gcl="git clone"
+grs="git reset"
+gsh="git stash"
+
+
+# ============================================
+# 文件列表别名（平台特定）
+# ============================================
+# Unix/Linux/macOS (bash/zsh)
+ll_UNIX="ls -la"
+la_UNIX="ls -A"
+l_UNIX="ls -CF"
+ls_UNIX="ls --color=always"
+ell_UNIX="exa -ll --color=always --group-directories-first"
+ela_UNIX="exa -al --color=always --header --icons --group-directories-first"
+elt_UNIX="exa --color=always --tree --level=3"
+els_UNIX="exa --color=always"
+grep_UNIX="grep --color=always"
+fgrep_UNIX="fgrep --color=always"
+egrep_UNIX="egrep --color=always"
+
+# PowerShell
+l_PWSH="Get-ChildItem"
+ls_PWSH="Get-ChildItem"
+ll_PWSH="Get-ChildItem -Force"
+la_PWSH="Get-ChildItem -Force -Name"
+grep_PWSH="Select-String"
+find_PWSH="Select-String"
+which_PWSH="Get-Command"
+cat_PWSH="Get-Content"
+
+# Fish
+ll_FISH="ls -la"
+la_FISH="ls -A"
+l_FISH="ls -CF"
+
+# Nushell
+ll_NU="ls -la"
+la_NU="ls -a"
+l_NU="ls"
+
+
+# ============================================
+# 导航别名（通用）
+# ============================================
+# 大部分 shell 都支持这些
+back="cd .."
+back2="cd ../.."
+back3="cd ../../.."
+home="cd ~"
+cdl="cd ~/Downloads"
+cdw="cd ~/workspace"
+cdm="cd ~/Documents"
+cdt="cd ~/Desktop"
+..="cd .."
+...="cd ../.."
+....="cd ../../.."
+~="cd ~"
+-="cd -"
+
+# 平台特定的快捷导航
+dot_UNIX="cd .."
+dotdot_UNIX="cd ../.."
+dot_PWSH="cd .."
+dotdot_PWSH="cd ../.."
+
+
+
+# ============================================
+# 系统命令别名（平台特定）
+# ============================================
+# 时间和日期
+now_UNIX="date"
+now_NU="date now"
+
+# 清屏
+cls_UNIX="clear"
+cls_PWSH="Clear-Host"
+cls_FISH="clear"
+cls_NU="clear"
+
+# 历史记录
+h_UNIX="history"
+h_PWSH="Get-History"
+h_FISH="history"
+h_NU="history"
+
+# 任务管理
+j_UNIX="jobs"
+j_PWSH="Get-Job"
+j_FISH="jobs"
+
+# 进程管理
+ps_UNIX="ps aux"
+ps_PWSH="Get-Process"
+ps_FISH="ps"
+ps_NU="ps"
+
+
+# ============================================
+# 网络相关别名（通用）
+# ============================================
+ping4="ping -c 4"
+wget="wget -c"
+curl="curl -L"
+
+# 平台特定网络命令
+netstat_UNIX="netstat -tuln"
+netstat_PWSH="Get-NetTCPConnection"
+netstat_WIN="netstat -an"
+ss_UNIX="ss -tuln"
+lsof_UNIX="lsof -i"
+
+
+# 磁盘和文件系统
+df_UNIX="df -h"
+du_UNIX="du -h"
+free_UNIX="free -h"
+
+# 基本文件操作
+cp_UNIX="cp -i"
+mv_UNIX="mv -i"
+rm_UNIX="rm -i"
+mkdir_BASH="mkdir -p"
+md_BASH="mkdir -p"
+mkdir_NU="mkdir"
+md_NU="mkdir"
+
+
+# ============================================
+# 开发相关别名（通用）
+# ============================================
+# Node.js
+npm_start="npm start"
+npm_dev="npm run dev"
+npm_build="npm run build"
+npm_test="npm test"
+nst="npm start"
+ndev="npm run dev"
+nbd="npm run build"
+ntt="npm test"
+
+# Python
+py="python"
+py3="python3"
+pip="pip install"
+pyenv="python -m venv"
+
+# Docker
+drun="docker run"
+dcls="docker system prune -f && docker volume prune -f && docker network prune -f"
+dps="docker ps"
+dpsa="docker ps -a"
+dimg="docker images"
+dsp="docker stop"
+dst="docker start"
+drst="docker restart"
+drm="docker rm"
+drmi="docker rmi"
+dlgs="docker logs"
+dlogs="docker logs"
+dins="docker inspect"
+dinspect="docker inspect"
+dbd="docker build"
+dbuild="docker build"
+dpl="docker pull"
+dpull="docker pull"
+dph="docker push"
+dpush="docker push"
+dinfo="docker system info"
+ddf="docker system df"
+
+# Docker Compose 别名
+dcup="docker-compose up -d"
+dcdown="docker-compose down"
+dcrestart="docker-compose restart"
+dclogs="docker-compose logs"
+dcp="docker-compose up -d"
+dcd="docker-compose down"
+dcrst="docker-compose restart"
+dclgs="docker-compose logs"
+
+
+# ============================================
+# 实用工具别名（通用）
+# ============================================
+# 编辑器（通用）
+v="vim"
+vi="vim"
+n="nvim"
+nn="nano"
+c="code"  # Visual Studio Code
+e="emacs"
+
+# 配置文件
+## 重载配置文件
+rb_BASH="source ~/.bashrc"
+rz_ZSH="source ~/.zshrc"
+rf_FISH="source ~/.config/fish/config.fish"
+rp_BASH="source ~/.profile"
+rp_ZSH="source ~/.profile"
+rps_PWSH="source ~/.config/powershell/profile.ps1"
+## 编辑配置文件
+eb="vi ~/.bashrc"
+ez="vi ~/.zshrc"
+ef="vi ~/.config/fish/config.fish"
+egrep_UNIX="vi ~/.profile"
+ev="vi ~/.vimrc"
+en="vi ~/.config/nvim/init.vim"
+enu="vi ~/.config/nushell/config.nu"
+eps="vi ~/.config/powershell/profile.ps1"
+
+
+# ============================================
+# 压缩解压别名（平台特定）
+# ============================================
+# Unix/Linux/macOS
+tar_extract="tar -xvf"
+tar_create="tar -cvf"
+tar_gzip="tar -czvf"
+tar_ungzip="tar -xzvf"
+
+# PowerShell
+zip_PWSH="Compress-Archive"
+unzip_PWSH="Expand-Archive"
+
+
+# ============================================
+# 自定义别名区域
+# ============================================
+# 在这里添加你的个人别名
+# 示例:
+# myproject="cd ~/projects/myproject"
+# serve="python -m http.server 8000"
+
+
