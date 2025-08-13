@@ -178,12 +178,9 @@ def get_priority [name_part: string, platform: string] {
         } else {
             { base_name: "", priority: 0 }
         }
-    } else if not ($name_part | str contains "_") {
-        # 优先级10: 无后缀的基础别名
-        { base_name: $name_part, priority: 10 }
     } else {
-        # 默认：跳过
-        { base_name: "", priority: 0 }
+        # 优先级10: 普通别名（包括带下划线的普通别名）
+        { base_name: $name_part, priority: 10 }
     }
 }
 
@@ -271,9 +268,9 @@ def load_alias_file [alias_file: string, silent: bool = false, debug: bool = fal
             $loaded_count += 1
             
             if $debug {
-                print $"  Set alias ($candidate.base_name)='($expanded_cmd)' from ($candidate.original_name) (priority: ($candidate.priority))"
+                print ("  Set alias " + $candidate.base_name + "='" + $expanded_cmd + "' from " + $candidate.original_name + " (priority: " + ($candidate.priority | into string) + ")")
             } else if not $silent {
-                print $"  Set alias ($candidate.base_name)='($expanded_cmd)'"
+                print ("  Set alias " + $candidate.base_name + "='" + $expanded_cmd + "'")
             }
         }
     }
@@ -364,12 +361,12 @@ def load_aliases [silent: bool = false] {
         ($content | save -f $alias_file_path)
         
         if $debug or $verbose or (not $silent) {
-            print $"Generated ($all_aliases | columns | length) functions in ($alias_file_path)"
+            print ("Generated " + (($all_aliases | columns | length) | into string) + " functions in " + $alias_file_path)
         }
     }
     
     if $debug or $verbose or (not $silent) {
-        print $"=== Aliases Loaded \\(Total: ($total_loaded)\\) ==="
+        print ("=== Aliases Loaded (Total: " + ($total_loaded | into string) + ") ===")
         if ($all_errors | length) > 0 {
             print "Errors encountered:"
             for error in $all_errors {
@@ -442,7 +439,7 @@ let debug = (($env.LOAD_ALIAS_DEBUG? | default "false") == "true")
 let verbose = (($env.LOAD_ALIAS_VERBOSE? | default "false") == "true")
 
 if $debug or $verbose {
-    load_aliases false
+    load_aliases false | ignore
 } else {
-    load_aliases true
+    load_aliases true | ignore
 }
