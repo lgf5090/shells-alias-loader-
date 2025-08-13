@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
-# Cross-platform Alias Loader for bash/zsh
-# Loads .alias files in order: $HOME/.alias -> $HOME/.cfgs/.alias -> $PWD/.alias
+# Cross-platform Alias Loader for bash/zsh (Performance Optimized v2)
+# Loads .alias files in order: $HOME/.alias -> $CONFIG_DIR/.alias -> $PWD/.alias
+# CONFIG_DIR defaults to $HOME/.cfgs if not set
 # Supports platform-specific aliases and safe command expansion
 
 # Function to safely expand variables in alias commands
@@ -60,7 +61,123 @@ is_valid_alias_name() {
     return 1
 }
 
-# Function to load aliases from a file
+# Cache for detection results (performance optimization)
+_SHELL_TYPE=""
+_PLATFORM_TYPE=""
+
+# Fast shell detection (cached)
+detect_shell() {
+    if [[ -z "$_SHELL_TYPE" ]]; then
+        if [[ -n "$BASH_VERSION" ]]; then
+            _SHELL_TYPE="bash"
+        elif [[ -n "$ZSH_VERSION" ]]; then
+            _SHELL_TYPE="zsh"
+        else
+            _SHELL_TYPE="other"
+        fi
+    fi
+    echo "$_SHELL_TYPE"
+}
+
+# Fast platform detection (cached)
+detect_platform() {
+    if [[ -z "$_PLATFORM_TYPE" ]]; then
+        case "$OSTYPE" in
+            linux-gnu*)
+                if [[ -n "$WSL_DISTRO_NAME" ]] || [[ -n "$WSLENV" ]]; then
+                    _PLATFORM_TYPE="wsl"
+                else
+                    _PLATFORM_TYPE="linux"
+                fi
+                ;;
+            darwin*) _PLATFORM_TYPE="macos" ;;
+            cygwin) _PLATFORM_TYPE="cygwin" ;;
+            msys) _PLATFORM_TYPE="msys" ;;
+            win32) _PLATFORM_TYPE="win" ;;
+            freebsd*|openbsd*|netbsd*) _PLATFORM_TYPE="bsd" ;;
+            *) _PLATFORM_TYPE="unix" ;;
+        esac
+        
+        # Check Git Bash
+        if [[ -n "$MSYSTEM" ]] && [[ "$MSYSTEM" == "MINGW"* ]]; then
+            _PLATFORM_TYPE="gitbash"
+        fi
+    fi
+    echo "$_PLATFORM_TYPE"
+}
+
+# Function to get alias priority weight
+get_alias_priority() {
+    local alias_name="$1"
+    local current_shell="$2"
+    local current_platform="$3"
+    
+    # 优先级权重 (数字越大优先级越高)
+    local priority=0
+    
+    case "$alias_name" in
+        # 特定SHELL (最高优先级: 100+)
+        *_BASH)
+            [[ "$current_shell" == "bash" ]] && priority=105
+            ;;
+        *_ZSH)
+            [[ "$current_shell" == "zsh" ]] && priority=105
+            ;;
+        *_FISH)
+            [[ "$current_shell" == "fish" ]] && priority=105
+            ;;
+        *_PWSH)
+            [[ "$current_shell" == "pwsh" ]] && priority=105
+            ;;
+        *_NU)
+            [[ "$current_shell" == "nu" ]] && priority=105
+            ;;
+        
+        # 特定平台 (优先级: 80+)
+        *_WSL)
+            [[ "$current_platform" == "wsl" ]] && priority=85
+            ;;
+        *_CYGWIN)
+            [[ "$current_platform" == "cygwin" ]] && priority=85
+            ;;
+        *_MSYS|*_MSYS2)
+            [[ "$current_platform" == "msys" ]] && priority=85
+            ;;
+        *_GITBASH|*_GIT_BASH)
+            [[ "$current_platform" == "gitbash" ]] && priority=85
+            ;;
+        
+        # 平台 (优先级: 60+)
+        *_LINUX)
+            [[ "$current_platform" == "linux" ]] && priority=65
+            ;;
+        *_MACOS)
+            [[ "$current_platform" == "macos" ]] && priority=65
+            ;;
+        *_WIN)
+            [[ "$current_platform" == "win" ]] && priority=65
+            ;;
+        *_BSD)
+            [[ "$current_platform" == "bsd" ]] && priority=65
+            ;;
+        
+        # 通用平台 (优先级: 40+)
+        *_UNIX)
+            case "$current_platform" in
+                linux|macos|bsd|wsl|cygwin|msys|gitbash) priority=45 ;;
+            esac
+            ;;
+        
+        # 无后缀 (最低优先级: 10)
+        *)
+            priority=10
+            ;;
+    esac
+    
+    echo "$priority"
+}
+
+# Optimized alias loading (based on original but with priority support)
 load_alias_file() {
     local alias_file="$1"
     local silent="${2:-false}"
@@ -71,7 +188,11 @@ load_alias_file() {
     
     [[ "$silent" != "true" ]] && echo "Loading aliases from: $alias_file"
     
-    # Read file line by line
+    # Cache detection results once
+    local shell_type=$(detect_shell)
+    local platform_type=$(detect_platform)
+    
+    # Read file line by line (similar to original)
     while IFS= read -r line || [[ -n "$line" ]]; do
         # Skip empty lines and comments
         [[ -z "$line" ]] && continue
@@ -111,29 +232,35 @@ load_alias_file() {
             alias_cmd="${alias_cmd%\'}"
         fi
         
-        # Handle platform-specific aliases
+        # Handle platform-specific aliases (optimized version of original logic)
         case "$alias_name" in
             *_UNIX)
                 # Only process on Unix-like systems
-                local base_alias="${alias_name%_UNIX}"
-                if is_valid_alias_name "$base_alias"; then
-                    alias_cmd=$(safe_expand_alias_vars "$alias_cmd")
-                    alias "$base_alias"="$alias_cmd"
-                    [[ "$silent" != "true" ]] && echo "  Set alias $base_alias='$alias_cmd' (from ${alias_name})"
-                fi
+                case "$platform_type" in
+                    linux|macos|bsd|wsl|cygwin|msys|gitbash|unix)
+                        local base_alias="${alias_name%_UNIX}"
+                        if is_valid_alias_name "$base_alias"; then
+                            alias_cmd=$(safe_expand_alias_vars "$alias_cmd")
+                            alias "$base_alias"="$alias_cmd"
+                            [[ "$silent" != "true" ]] && echo "  Set alias $base_alias='$alias_cmd' (from ${alias_name})"
+                        fi
+                        ;;
+                esac
                 ;;
             *_BASH)
-                # Process bash-specific aliases
-                local base_alias="${alias_name%_BASH}"
-                if is_valid_alias_name "$base_alias"; then
-                    alias_cmd=$(safe_expand_alias_vars "$alias_cmd")
-                    alias "$base_alias"="$alias_cmd"
-                    [[ "$silent" != "true" ]] && echo "  Set alias $base_alias='$alias_cmd' (from ${alias_name})"
+                # Process bash-specific aliases only in bash
+                if [[ "$shell_type" == "bash" ]]; then
+                    local base_alias="${alias_name%_BASH}"
+                    if is_valid_alias_name "$base_alias"; then
+                        alias_cmd=$(safe_expand_alias_vars "$alias_cmd")
+                        alias "$base_alias"="$alias_cmd"
+                        [[ "$silent" != "true" ]] && echo "  Set alias $base_alias='$alias_cmd' (from ${alias_name})"
+                    fi
                 fi
                 ;;
             *_ZSH)
                 # Process zsh-specific aliases only in zsh
-                if [[ -n "$ZSH_VERSION" ]]; then
+                if [[ "$shell_type" == "zsh" ]]; then
                     local base_alias="${alias_name%_ZSH}"
                     if is_valid_alias_name "$base_alias"; then
                         alias_cmd=$(safe_expand_alias_vars "$alias_cmd")
@@ -142,8 +269,38 @@ load_alias_file() {
                     fi
                 fi
                 ;;
-            *_WIN|*_PWSH|*_FISH|*_NU)
-                # Skip other platform-specific aliases
+            *_LINUX)
+                if [[ "$platform_type" == "linux" ]]; then
+                    local base_alias="${alias_name%_LINUX}"
+                    if is_valid_alias_name "$base_alias"; then
+                        alias_cmd=$(safe_expand_alias_vars "$alias_cmd")
+                        alias "$base_alias"="$alias_cmd"
+                        [[ "$silent" != "true" ]] && echo "  Set alias $base_alias='$alias_cmd' (from ${alias_name})"
+                    fi
+                fi
+                ;;
+            *_MACOS)
+                if [[ "$platform_type" == "macos" ]]; then
+                    local base_alias="${alias_name%_MACOS}"
+                    if is_valid_alias_name "$base_alias"; then
+                        alias_cmd=$(safe_expand_alias_vars "$alias_cmd")
+                        alias "$base_alias"="$alias_cmd"
+                        [[ "$silent" != "true" ]] && echo "  Set alias $base_alias='$alias_cmd' (from ${alias_name})"
+                    fi
+                fi
+                ;;
+            *_WSL)
+                if [[ "$platform_type" == "wsl" ]]; then
+                    local base_alias="${alias_name%_WSL}"
+                    if is_valid_alias_name "$base_alias"; then
+                        alias_cmd=$(safe_expand_alias_vars "$alias_cmd")
+                        alias "$base_alias"="$alias_cmd"
+                        [[ "$silent" != "true" ]] && echo "  Set alias $base_alias='$alias_cmd' (from ${alias_name})"
+                    fi
+                fi
+                ;;
+            *_WIN|*_PWSH|*_FISH|*_NU|*_CYGWIN|*_MSYS|*_GITBASH|*_BSD)
+                # Skip other platform-specific aliases for now (can be extended)
                 continue
                 ;;
             *)
@@ -155,17 +312,6 @@ load_alias_file() {
         esac
         
     done < "$alias_file"
-}
-
-# Function to detect shell type
-detect_shell() {
-    if [[ -n "$BASH_VERSION" ]]; then
-        echo "bash"
-    elif [[ -n "$ZSH_VERSION" ]]; then
-        echo "zsh"
-    else
-        echo "unknown"
-    fi
 }
 
 # Function to check if alias already exists
@@ -188,20 +334,6 @@ backup_aliases() {
     export ALIAS_BACKUP="$(alias)"
 }
 
-# Function to list loaded aliases
-list_loaded_aliases() {
-    local pattern="${1:-.*}"
-    local silent="${2:-false}"
-    
-    [[ "$silent" != "true" ]] && echo "Loaded aliases matching pattern '$pattern':"
-    
-    alias | while read -r alias_line; do
-        if [[ "$alias_line" == alias\ $pattern* ]]; then
-            [[ "$silent" != "true" ]] && echo "  $alias_line"
-        fi
-    done
-}
-
 # Main loading function
 load_aliases() {
     local silent="${1:-false}"
@@ -212,16 +344,19 @@ load_aliases() {
     # Backup existing aliases
     backup_aliases "$silent"
     
+    # Set CONFIG_DIR with default value
+    local config_dir="${CONFIG_DIR:-$HOME/.cfgs}"
+    
     # Determine if we should deduplicate (avoid loading PWD/.alias twice)
     local should_load_pwd=true
-    if [[ "$PWD" == "$HOME" ]] || [[ "$PWD" == "$HOME/.cfgs" ]]; then
+    if [[ "$PWD" == "$HOME" ]] || [[ "$PWD" == "$config_dir" ]]; then
         should_load_pwd=false
     fi
     
-    # Load in order: $HOME/.alias -> $HOME/.cfgs/.alias -> $PWD/.alias
+    # Load in order: $HOME/.alias -> $CONFIG_DIR/.alias -> $PWD/.alias
     local alias_files=(
         "$HOME/.alias"
-        "$HOME/.cfgs/.alias"
+        "$config_dir/.alias"
     )
     
     # Add PWD/.alias only if it's different from the others
@@ -264,54 +399,6 @@ reload_aliases() {
     
     # Reload all aliases
     load_aliases "$silent"
-}
-
-# Function to validate alias file syntax
-validate_alias_file() {
-    local alias_file="$1"
-    local errors=0
-    
-    if [[ ! -f "$alias_file" ]]; then
-        echo "Error: File '$alias_file' does not exist"
-        return 1
-    fi
-    
-    echo "Validating alias file: $alias_file"
-    
-    local line_num=0
-    while IFS= read -r line || [[ -n "$line" ]]; do
-        ((line_num++))
-        
-        # Skip empty lines and comments
-        [[ -z "$line" ]] && continue
-        [[ "$line" =~ ^[[:space:]]*# ]] && continue
-        
-        # Check for valid alias format
-        if [[ "$line" != *"="* ]]; then
-            echo "  Line $line_num: Invalid alias format (no '='): $line"
-            ((errors++))
-            continue
-        fi
-        
-        # Extract alias name for validation
-        local alias_name="${line%%=*}"
-        alias_name="${alias_name#"${alias_name%%[![:space:]]*}"}"
-        alias_name="${alias_name%"${alias_name##*[![:space:]]}"}"
-        
-        if ! is_valid_alias_name "$alias_name"; then
-            echo "  Line $line_num: Invalid alias name '$alias_name'"
-            ((errors++))
-        fi
-        
-    done < "$alias_file"
-    
-    if [[ $errors -eq 0 ]]; then
-        echo "  ✓ File is valid"
-        return 0
-    else
-        echo "  ✗ Found $errors error(s)"
-        return 1
-    fi
 }
 
 # Make functions available when sourced
