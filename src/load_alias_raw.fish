@@ -23,17 +23,53 @@ set -g _PLATFORM_TYPE ""
 # 平台检测
 function detect_platform
     if test -z "$_PLATFORM_TYPE"
-        switch (uname -s)
-            case Linux
-                if test -n "$WSL_DISTRO_NAME"
-                    set -g _PLATFORM_TYPE "wsl"
-                else
-                    set -g _PLATFORM_TYPE "linux"
-                end
-            case Darwin
-                set -g _PLATFORM_TYPE "macos"
-            case '*'
-                set -g _PLATFORM_TYPE "unix"
+        # 优先检查OSTYPE环境变量，更准确
+        if test -n "$OSTYPE"
+            switch "$OSTYPE"
+                case 'linux-gnu*'
+                    if test -n "$WSL_DISTRO_NAME"; or test -n "$WSLENV"
+                        set -g _PLATFORM_TYPE "wsl"
+                    else
+                        set -g _PLATFORM_TYPE "linux"
+                    end
+                case 'darwin*'
+                    set -g _PLATFORM_TYPE "macos"
+                case 'cygwin'
+                    set -g _PLATFORM_TYPE "cygwin"
+                case 'msys'
+                    set -g _PLATFORM_TYPE "msys"
+                case 'win32'
+                    set -g _PLATFORM_TYPE "win"
+                case 'freebsd*' 'openbsd*' 'netbsd*'
+                    set -g _PLATFORM_TYPE "bsd"
+                case '*'
+                    set -g _PLATFORM_TYPE "unix"
+            end
+        else
+            # 备用：使用uname -s
+            switch (uname -s)
+                case Linux
+                    if test -n "$WSL_DISTRO_NAME"; or test -n "$WSLENV"
+                        set -g _PLATFORM_TYPE "wsl"
+                    else
+                        set -g _PLATFORM_TYPE "linux"
+                    end
+                case Darwin
+                    set -g _PLATFORM_TYPE "macos"
+                case FreeBSD OpenBSD NetBSD
+                    set -g _PLATFORM_TYPE "bsd"
+                case CYGWIN_NT-*
+                    set -g _PLATFORM_TYPE "cygwin"
+                case MSYS_NT-*
+                    set -g _PLATFORM_TYPE "msys"
+                case '*'
+                    set -g _PLATFORM_TYPE "unix"
+            end
+        end
+        
+        # 检查Git Bash
+        if test -n "$MSYSTEM"; and string match -q "MINGW*" -- "$MSYSTEM"
+            set -g _PLATFORM_TYPE "gitbash"
         end
     end
     echo $_PLATFORM_TYPE

@@ -8,6 +8,8 @@
 - `Test-LoadAlias.ps1` - 完整功能测试
 - `Test-PriorityRules.ps1` - 优先级规则测试
 - `Test-DotAliases.ps1` - .alias 文件格式测试
+- `Test-CompletePriority.ps1` - 完整优先级测试（修复版本）
+- `Test-PlatformDetection.ps1` - 平台检测测试
 
 ## 运行测试
 

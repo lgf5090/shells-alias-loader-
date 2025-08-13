@@ -31,23 +31,49 @@ if (-not (Get-Variable -Name '_PLATFORM_TYPE' -Scope Global -ErrorAction Silentl
 # 平台检测函数
 function Detect-Platform {
     if ([string]::IsNullOrEmpty($Global:_PLATFORM_TYPE)) {
-        if ($IsWindows -or $env:OS -eq 'Windows_NT') {
-            $Global:_PLATFORM_TYPE = "windows"
-        } elseif ($IsLinux) {
-            if ($env:WSL_DISTRO_NAME) {
-                $Global:_PLATFORM_TYPE = "wsl"
-            } else {
-                $Global:_PLATFORM_TYPE = "linux"
+        # 优先检查OSTYPE环境变量，与bash版本一致
+        if (-not [string]::IsNullOrEmpty($env:OSTYPE)) {
+            switch -Wildcard ($env:OSTYPE) {
+                'linux-gnu*' {
+                    if ($env:WSL_DISTRO_NAME -or $env:WSLENV) {
+                        $Global:_PLATFORM_TYPE = "wsl"
+                    } else {
+                        $Global:_PLATFORM_TYPE = "linux"
+                    }
+                }
+                'darwin*' { $Global:_PLATFORM_TYPE = "macos" }
+                'cygwin' { $Global:_PLATFORM_TYPE = "cygwin" }
+                'msys' { $Global:_PLATFORM_TYPE = "msys" }
+                'win32' { $Global:_PLATFORM_TYPE = "win" }
+                'freebsd*' { $Global:_PLATFORM_TYPE = "bsd" }
+                'openbsd*' { $Global:_PLATFORM_TYPE = "bsd" }
+                'netbsd*' { $Global:_PLATFORM_TYPE = "bsd" }
+                default { $Global:_PLATFORM_TYPE = "unix" }
             }
-        } elseif ($IsMacOS) {
-            $Global:_PLATFORM_TYPE = "macos"
         } else {
-            # PowerShell 3.0-5.1 on Windows doesn't have $IsWindows variables
-            if ([Environment]::OSVersion.Platform -eq 'Win32NT') {
-                $Global:_PLATFORM_TYPE = "windows"
+            # 备用：使用PowerShell内置变量或系统信息
+            if ($IsWindows -or $env:OS -eq 'Windows_NT' -or [Environment]::OSVersion.Platform -eq 'Win32NT') {
+                if ($env:WSL_DISTRO_NAME -or $env:WSLENV) {
+                    $Global:_PLATFORM_TYPE = "wsl"
+                } else {
+                    $Global:_PLATFORM_TYPE = "windows"
+                }
+            } elseif ($IsLinux) {
+                if ($env:WSL_DISTRO_NAME -or $env:WSLENV) {
+                    $Global:_PLATFORM_TYPE = "wsl"
+                } else {
+                    $Global:_PLATFORM_TYPE = "linux"
+                }
+            } elseif ($IsMacOS) {
+                $Global:_PLATFORM_TYPE = "macos"
             } else {
                 $Global:_PLATFORM_TYPE = "unix"
             }
+        }
+        
+        # 检查Git Bash，与bash版本一致
+        if ($env:MSYSTEM -and $env:MSYSTEM.StartsWith('MINGW')) {
+            $Global:_PLATFORM_TYPE = "gitbash"
         }
     }
     return $Global:_PLATFORM_TYPE
