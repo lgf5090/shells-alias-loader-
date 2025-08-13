@@ -39,14 +39,27 @@ function detect_platform
     echo $_PLATFORM_TYPE
 end
 
-# 创建别名函数（避免复杂命令问题）
+# 创建别名函数（避免复杂命令问题和无限递归）
 function create_fish_alias
     set -l name $argv[1]
     set -l cmd $argv[2]
     
+    # 检查是否会发生递归：alias_name == command的第一个单词
+    set -l safe_cmd $cmd
+    
+    # 提取命令的第一个单词（去除可能的路径和选项）
+    set -l first_word (string split ' ' -- $cmd)[1]
+    # 去除可能的路径前缀，只保留命令名
+    set first_word (string split '/' -- $first_word)[-1]
+    
+    # 如果别名名称与命令名相同，添加command前缀避免递归
+    if test "$first_word" = "$name"
+        set safe_cmd "command $cmd"
+    end
+    
     # 使用更安全的方法创建函数
     set -l temp_func "function $name --description 'alias for $name'
-    $cmd \$argv
+    $safe_cmd \$argv
 end"
     
     # 写入临时文件并source
