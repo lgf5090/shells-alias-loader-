@@ -1,3 +1,8 @@
+# 同时兼容BASH,ZSH,FISH,PWSH(参考fish版本的alias函数实现)等shell
+# BASH/ZSH/FISH:  source .alias.xsh
+# PWSH: 
+# $aliasContent = Get-Content .alias.xsh -Raw
+# Invoke-Expression "$aliasContent"
 #------------------------------ git aliases--------------------------------------
 alias g='git'
 alias gcl='git clone'
