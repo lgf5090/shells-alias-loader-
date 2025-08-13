@@ -1,16 +1,19 @@
 #!/usr/bin/env fish
-# Final Fish Alias Loader - 100% 1:1 功能复刻
-# 使用Fish内置语法糖，避免外部命令和子shell
+# Fish Abbreviation Loader - 100% 1:1 功能复刻，使用Fish内置abbr
+# 使用Fish内置语法糖和abbr命令，避免外部命令和子shell
+# abbr比alias更强大，会在命令行中展开缩写，提供更好的用户体验
+#
 # fish -c "source src/load_alias.fish; echo 'Loaded silently'"
 # fish -c "set -x LOAD_ALIAS_VERBOSE true; source src/load_alias.fish; echo 'Loaded with verbose info'"
 # fish -c "set -x LOAD_ALIAS_DEBUG true; source src/load_alias.fish; echo 'Loaded with debug info'"
+#
 # # 静默加载（默认）
 # source src/load_alias.fish
-
+#
 # # 显示基本信息
 # set -x LOAD_ALIAS_VERBOSE true
 # source src/load_alias.fish
-
+#
 # # 显示详细debug信息  
 # set -x LOAD_ALIAS_DEBUG true
 # source src/load_alias.fish
@@ -39,21 +42,14 @@ function detect_platform
     echo $_PLATFORM_TYPE
 end
 
-# 创建别名函数（避免复杂命令问题）
-function create_fish_alias
+# 创建缩写（使用Fish内置的abbr）
+function create_fish_abbr
     set -l name $argv[1]
     set -l cmd $argv[2]
     
-    # 使用更安全的方法创建函数
-    set -l temp_func "function $name --description 'alias for $name'
-    $cmd \$argv
-end"
-    
-    # 写入临时文件并source
-    set -l temp_file "/tmp/fish_alias_$name"
-    echo $temp_func > $temp_file
-    source $temp_file
-    command rm $temp_file
+    # 使用Fish内置的abbr命令创建缩写
+    # abbr会在命令行中展开，提供更好的用户体验
+    abbr --add $name $cmd
 end
 
 # 安全变量展开
@@ -84,8 +80,8 @@ function is_valid_name
     return 0
 end
 
-# 别名文件加载器
-function load_fish_alias_file
+# 缩写文件加载器
+function load_fish_abbr_file
     set -l file $argv[1]
     set -l silent $argv[2]
     
@@ -95,13 +91,13 @@ function load_fish_alias_file
     
     # 只在debug模式或verbose模式或非静默模式下显示加载信息
     if test "$LOAD_ALIAS_DEBUG" = "true"; or test "$LOAD_ALIAS_VERBOSE" = "true"; or test "$silent" != "true"
-        echo "Loading aliases from: $file"
+        echo "Loading abbreviations from: $file"
     end
     
     set -l platform (detect_platform)
     set -l candidates
     
-    # 读取文件并收集候选别名
+    # 读取文件并收集候选缩写
     while read -l line
         # 跳过空行和注释
         test -z "$line"; and continue
@@ -146,7 +142,7 @@ function load_fish_alias_file
                     set priority 45
             end
         else
-            # 无后缀的基础别名
+            # 无后缀的基础缩写
             if not string match -q '*_*' -- $name_part
                 set base_name $name_part
                 set priority 10
@@ -169,9 +165,9 @@ function load_fish_alias_file
         if test $parts[2] = "105"; and not contains $parts[1] $processed
             set processed $processed $parts[1]
             set -l expanded_cmd (safe_expand_vars $parts[3])
-            create_fish_alias $parts[1] $expanded_cmd
+            create_fish_abbr $parts[1] $expanded_cmd
             if test "$LOAD_ALIAS_DEBUG" = "true"
-                echo "  Set alias $parts[1]='$expanded_cmd' (from $parts[4])"
+                echo "  Set abbr $parts[1]='$expanded_cmd' (from $parts[4])"
             end
         end
     end
@@ -182,9 +178,9 @@ function load_fish_alias_file
         if test $parts[2] = "85"; and not contains $parts[1] $processed
             set processed $processed $parts[1]
             set -l expanded_cmd (safe_expand_vars $parts[3])
-            create_fish_alias $parts[1] $expanded_cmd
+            create_fish_abbr $parts[1] $expanded_cmd
             if test "$LOAD_ALIAS_DEBUG" = "true"
-                echo "  Set alias $parts[1]='$expanded_cmd' (from $parts[4])"
+                echo "  Set abbr $parts[1]='$expanded_cmd' (from $parts[4])"
             end
         end
     end
@@ -195,9 +191,9 @@ function load_fish_alias_file
         if test $parts[2] = "65"; and not contains $parts[1] $processed
             set processed $processed $parts[1]
             set -l expanded_cmd (safe_expand_vars $parts[3])
-            create_fish_alias $parts[1] $expanded_cmd
+            create_fish_abbr $parts[1] $expanded_cmd
             if test "$LOAD_ALIAS_DEBUG" = "true"
-                echo "  Set alias $parts[1]='$expanded_cmd' (from $parts[4])"
+                echo "  Set abbr $parts[1]='$expanded_cmd' (from $parts[4])"
             end
         end
     end
@@ -208,9 +204,9 @@ function load_fish_alias_file
         if test $parts[2] = "45"; and not contains $parts[1] $processed
             set processed $processed $parts[1]
             set -l expanded_cmd (safe_expand_vars $parts[3])
-            create_fish_alias $parts[1] $expanded_cmd
+            create_fish_abbr $parts[1] $expanded_cmd
             if test "$LOAD_ALIAS_DEBUG" = "true"
-                echo "  Set alias $parts[1]='$expanded_cmd' (from $parts[4])"
+                echo "  Set abbr $parts[1]='$expanded_cmd' (from $parts[4])"
             end
         end
     end
@@ -221,22 +217,22 @@ function load_fish_alias_file
         if test $parts[2] = "10"; and not contains $parts[1] $processed
             set processed $processed $parts[1]
             set -l expanded_cmd (safe_expand_vars $parts[3])
-            create_fish_alias $parts[1] $expanded_cmd
+            create_fish_abbr $parts[1] $expanded_cmd
             if test "$LOAD_ALIAS_DEBUG" = "true"
-                echo "  Set alias $parts[1]='$expanded_cmd'"
+                echo "  Set abbr $parts[1]='$expanded_cmd'"
             end
         end
     end
 end
 
 # 主加载函数
-function load_fish_aliases
+function load_fish_abbrs
     set -l silent $argv[1]
     test -z "$silent"; and set silent false
     
     # 只在debug模式或verbose模式或非静默模式下显示标题
     if test "$LOAD_ALIAS_DEBUG" = "true"; or test "$LOAD_ALIAS_VERBOSE" = "true"; or test "$silent" != "true"
-        echo "=== Loading Aliases (Shell: fish) ==="
+        echo "=== Loading Abbreviations (Shell: fish) ==="
     end
     
     # 设置CONFIG_DIR
@@ -252,12 +248,12 @@ function load_fish_aliases
     end
     
     for file in $files
-        load_fish_alias_file $file $silent
+        load_fish_abbr_file $file $silent
     end
     
     # 只在debug模式或verbose模式或非静默模式下显示完成信息
     if test "$LOAD_ALIAS_DEBUG" = "true"; or test "$LOAD_ALIAS_VERBOSE" = "true"; or test "$silent" != "true"
-        echo "=== Aliases Loaded ==="
+        echo "=== Abbreviations Loaded ==="
     end
 end
 
@@ -266,10 +262,10 @@ if status is-interactive
     # 默认静默加载，除非设置了LOAD_ALIAS_VERBOSE或LOAD_ALIAS_DEBUG
     set -l verbose $LOAD_ALIAS_VERBOSE
     if test "$LOAD_ALIAS_DEBUG" = "true"; or test "$verbose" = "true"
-        load_fish_aliases false  # 显示输出
+        load_fish_abbrs false  # 显示输出
     else
-        load_fish_aliases true   # 静默模式
+        load_fish_abbrs true   # 静默模式
     end
 else
-    load_fish_aliases true  # 非交互模式默认静默
+    load_fish_abbrs true  # 非交互模式默认静默
 end

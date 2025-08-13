@@ -9,13 +9,13 @@ set TMP_DIR "$ROOT_DIR/tmp"
 # 导入脚本
 source "$SRC_DIR/load_alias.fish"
 
-echo "=== Fish别名加载器测试 ==="
+echo "=== Fish缩写加载器测试 ==="
 echo
 
 # 测试1: 基本功能
 echo "--- 测试1: 基本功能 ---"
 echo 'test_basic="echo basic works"' > "$TMP_DIR/test_basic.alias"
-load_simple_alias_file "$TMP_DIR/test_basic.alias" true
+load_fish_abbr_file "$TMP_DIR/test_basic.alias" true
 test_basic
 echo "✓ 基本别名功能正常"
 echo
@@ -26,7 +26,7 @@ echo 'test_priority="base command"
 test_priority_UNIX="unix command"  
 test_priority_FISH="fish command"' > "$TMP_DIR/test_priority.alias"
 
-load_simple_alias_file "$TMP_DIR/test_priority.alias" true
+load_fish_abbr_file "$TMP_DIR/test_priority.alias" true
 set result (test_priority)
 if test "$result" = "fish command"
     echo "✓ Fish优先级正确 (FISH > UNIX > base)"
@@ -49,7 +49,7 @@ echo
 # 测试4: 变量展开
 echo "--- 测试4: 变量展开 ---"
 echo 'test_var="echo $HOME"' > "$TMP_DIR/test_var.alias"
-load_simple_alias_file "$TMP_DIR/test_var.alias" true
+load_fish_abbr_file "$TMP_DIR/test_var.alias" true
 set result (test_var)
 if string match -q "*$HOME*" -- $result
     echo "✓ 变量展开正常"

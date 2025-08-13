@@ -56,20 +56,18 @@ gsh="git stash"
 # 文件列表别名（平台特定）
 # ============================================
 # Unix/Linux/macOS (bash/zsh)
+ls_UNIX="ls --color=always"
 ll_UNIX="ls -la"
 la_UNIX="ls -A"
-l_UNIX="ls -CF"
-ls_UNIX="ls --color=always"
-ell_UNIX="exa -ll --color=always --group-directories-first"
-ela_UNIX="exa -al --color=always --header --icons --group-directories-first"
-elt_UNIX="exa --color=always --tree --level=3"
-els_UNIX="exa --color=always"
 grep_UNIX="grep --color=always"
 fgrep_UNIX="fgrep --color=always"
 egrep_UNIX="egrep --color=always"
+ell="exa -ll --color=always --group-directories-first"
+ela="exa -al --color=always --header --icons --group-directories-first"
+elt="exa --color=always --tree --level=3"
+els="exa --color=always"
 
 # PowerShell
-l_PWSH="Get-ChildItem"
 ls_PWSH="Get-ChildItem"
 ll_PWSH="Get-ChildItem -Force"
 la_PWSH="Get-ChildItem -Force -Name"
@@ -78,15 +76,6 @@ find_PWSH="Select-String"
 which_PWSH="Get-Command"
 cat_PWSH="Get-Content"
 
-# Fish
-ll_FISH="ls -la"
-la_FISH="ls -A"
-l_FISH="ls -CF"
-
-# Nushell
-ll_NU="ls -la"
-la_NU="ls -a"
-l_NU="ls"
 
 
 # ============================================
@@ -119,26 +108,18 @@ now_NU="date now"
 # 清屏
 cls_UNIX="clear"
 cls_PWSH="Clear-Host"
-cls_FISH="clear"
-cls_NU="clear"
 
 # 历史记录
 h_UNIX="history"
 h_PWSH="Get-History"
-h_FISH="history"
-h_NU="history"
 
 # 任务管理
 j_UNIX="jobs"
 j_PWSH="Get-Job"
-j_FISH="jobs"
 
 # 进程管理
 ps_UNIX="ps aux"
 ps_PWSH="Get-Process"
-ps_FISH="ps"
-ps_NU="ps"
-
 
 # ============================================
 # 网络相关别名（通用）
@@ -164,8 +145,8 @@ free_UNIX="free -h"
 cp_UNIX="cp -i"
 mv_UNIX="mv -i"
 rm_UNIX="rm -i"
-mkdir_BASH="mkdir -p"
-md_BASH="mkdir -p"
+mkdir_UNIX="mkdir -p"
+md_UNIX="mkdir -p"
 mkdir_NU="mkdir"
 md_NU="mkdir"
 
@@ -237,21 +218,23 @@ e="emacs"
 
 # 配置文件
 ## 重载配置文件
-rb_BASH="source ~/.bashrc"
-rz_ZSH="source ~/.zshrc"
-rf_FISH="source ~/.config/fish/config.fish"
+rc_BASH="source ~/.bashrc"
+rc_ZSH="source ~/.zshrc"
+rc_FISH="source ~/.config/fish/config.fish"
 rp_BASH="source ~/.profile"
 rp_ZSH="source ~/.profile"
-rps_PWSH="source ~/.config/powershell/profile.ps1"
+rc_UNIX="source ~/.config/powershell/Microsoft.PowerShell_profile.ps1"
+rc_WIN="source ~/Documents/PowerShell/Microsoft.PowerShell_profile.ps1"
 ## 编辑配置文件
 eb="vi ~/.bashrc"
 ez="vi ~/.zshrc"
 ef="vi ~/.config/fish/config.fish"
-egrep_UNIX="vi ~/.profile"
+ep="vi ~/.profile"
 ev="vi ~/.vimrc"
-en="vi ~/.config/nvim/init.vim"
+env="vi ~/.config/nvim/init.vim"
 enu="vi ~/.config/nushell/config.nu"
-eps="vi ~/.config/powershell/profile.ps1"
+eps_UNIX="vim ~/.config/powershell/Microsoft.PowerShell_profile.ps1"
+eps_WIN="vim ~/Documents/PowerShell/Microsoft.PowerShell_profile.ps1"
 
 
 # ============================================
