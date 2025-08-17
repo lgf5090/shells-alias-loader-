@@ -94,9 +94,9 @@ function New-PowerShellFunction {
 function global:$Name {
     param([string]`$Arguments = '')
     if ([string]::IsNullOrEmpty(`$Arguments)) {
-        Invoke-Expression "$escapedCommand"
+        Invoke-Expression "$finalCommand"
     } else {
-        Invoke-Expression "$escapedCommand `$Arguments"
+        Invoke-Expression "$finalCommand '`$Arguments'"
     }
 }
 "@
